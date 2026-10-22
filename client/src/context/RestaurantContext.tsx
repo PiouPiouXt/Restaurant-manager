@@ -16,6 +16,14 @@ type RestaurantContextType = {
   //const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   filterState: FilterState;
   dispatch: React.Dispatch<FilterAction>;
+
+  //centraliser la listes des restaurants 
+  restaurants: Restaurant[];
+  loading: boolean;
+  error: string | null;
+  setRestaurants: React.Dispatch<
+    React.SetStateAction<Restaurant[]>
+  >;
 };
 
 // 2- Création du Context

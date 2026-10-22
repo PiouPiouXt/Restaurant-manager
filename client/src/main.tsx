@@ -5,20 +5,23 @@ import { AboutPage } from './pages/AboutPage.tsx'
 import { App } from './App.tsx'
 import { RestaurantDetailPage } from './pages/RestaurantDetailPage.tsx'
 import './index.css'
+import { RestaurantProvider } from './context/RestaurantProvider.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<App />} />
+      <RestaurantProvider>
+        <Routes>
+          <Route path="/" element={<App />} />
 
-        <Route
-          path="/Restaurants/:id"
-          element={<RestaurantDetailPage />}
-        />
-        
-        <Route path="/about" element={<AboutPage />} />
-      </Routes>
+          <Route
+            path="/Restaurants/:id"
+            element={<RestaurantDetailPage />}
+          />
+
+          <Route path="/about" element={<AboutPage />} />
+        </Routes>
+      </RestaurantProvider>
     </BrowserRouter>
   </StrictMode>,
 )
