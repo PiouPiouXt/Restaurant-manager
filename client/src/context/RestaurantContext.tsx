@@ -24,6 +24,9 @@ type RestaurantContextType = {
   setRestaurants: React.Dispatch<
     React.SetStateAction<Restaurant[]>
   >;
+
+  //Create
+  addRestaurant: (restaurant: Omit<Restaurant, "id">) => void;
 };
 
 // 2- Création du Context

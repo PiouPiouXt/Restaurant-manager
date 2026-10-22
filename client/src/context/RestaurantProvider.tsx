@@ -1,5 +1,5 @@
 // 3- Provider
-import React, { useState, useReducer,useEffect } from "react";
+import React, { useState, useReducer, useEffect } from "react";
 import { RestaurantContext } from "./RestaurantContext";
 import type { Restaurant } from "../types/restaurant";
 import { filterReducer, initialFilterState } from "../reducers/restaurantFilterReducer";
@@ -36,7 +36,26 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
     void loadRestaurants();
   }, []);
 
-  
+  //Create
+  const addRestaurant = (newRestaurant: Omit<Restaurant, "id">) => {
+    setRestaurants((currentRestaurants) => {
+      const nextId =
+        currentRestaurants.reduce(
+          (maxId, restaurant) => Math.max(maxId, restaurant.id),
+          0
+        ) + 1;
+
+      return [
+        ...currentRestaurants,
+        {
+          ...newRestaurant,
+          id: nextId,
+        },
+      ];
+    });
+  };
+
+
   return (
     <RestaurantContext.Provider
       value={{
@@ -47,7 +66,8 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
         restaurants,
         loading,
         error,
-        setRestaurants
+        setRestaurants,
+        addRestaurant
       }}
     >
       {children}

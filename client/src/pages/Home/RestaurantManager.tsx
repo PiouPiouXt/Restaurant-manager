@@ -2,6 +2,7 @@ import { useEffect, useRef, useMemo } from 'react'
 import { useRestaurantContext } from '../../hooks/useRestaurantContext'
 import { useRestaurants } from '../../hooks/useRestaurants'
 import { RestaurantList } from '../../components/RestaurantList'
+import { RestaurantForm } from '../../components/RestaurantForm'
 import { Hero } from './Hero'
 import { Footer } from '../../components/Footer'
 import type { Cuisine } from '../../types/restaurant'
@@ -94,6 +95,8 @@ export function RestaurantManager() {
         title="Restaurant filtrés"
         restaurants={restaurants}
       />
+      <RestaurantForm />
+
       <RestaurantList
         restaurants={filteredRestaurant}
         title="Où manger ce soir ?" />

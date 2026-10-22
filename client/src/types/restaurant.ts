@@ -1,12 +1,12 @@
 export type Restaurant = {
   id: number;
   name: string;
-  cuisine: string;
+  cuisine: Cuisine;
   rating: number;
   deliveryTime: number;
   priceRange: 1 | 2 | 3;
   isOpen: boolean;
-  image: string  
+  image: string;
 }
 
 export type Cuisine = "Tous"|"Italienne"|"Japonaise"|"Burger"|"Malagasy";
