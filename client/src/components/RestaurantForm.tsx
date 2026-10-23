@@ -1,10 +1,15 @@
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRestaurantContext } from "../hooks/useRestaurantContext";
 import type { Restaurant } from "../types/restaurant";
 import type { Cuisine } from "../types/restaurant";
 
 type RestaurantFormData = Omit<Restaurant, "id">;
+
+type RestaurantFormProps = {
+  restaurantToEdit: Restaurant | null;
+  onCancelEdit: () => void;
+};
 
 const initialForm: RestaurantFormData = {
   name: "",
@@ -13,23 +18,36 @@ const initialForm: RestaurantFormData = {
   deliveryTime: 0,
   priceRange: 1,
   isOpen: true,
-  image: "image/Burger.avif"
+  image: "image/Burger.avif",
 };
 
-export function RestaurantForm() {
-  const { addRestaurant } = useRestaurantContext();
+const cuisines: Exclude<Cuisine, "Tous">[] = [
+  "Italienne",
+  "Japonaise",
+  "Burger",
+  "Malagasy"
+];
 
-  const [form, setForm] = useState<RestaurantFormData>(initialForm);
+export function RestaurantForm({
+  restaurantToEdit,
+  onCancelEdit,
+}: RestaurantFormProps) {
+  const { addRestaurant, updateRestaurant } = useRestaurantContext();
+
+  const [form, setForm] =
+    useState<RestaurantFormData>(initialForm);
   const [error, setError] = useState("");
 
-  // Remplace ces valeurs par les cuisines exactes
-  // définies dans ton type Cuisine.
-  const cuisines: Exclude<Cuisine, "Tous">[] = [
-    "Italienne",
-    "Japonaise",
-    "Burger",
-    "Malagasy"
-  ];
+  useEffect(() => {
+    if (restaurantToEdit) {
+      const { id, ...restaurantData } = restaurantToEdit;
+      setForm(restaurantData);
+    } else {
+      setForm(initialForm);
+    }
+
+    setError("");
+  }, [restaurantToEdit]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,132 +59,178 @@ export function RestaurantForm() {
       return;
     }
 
-    if (form.rating < 0 || form.rating > 5) {
+    if (
+      !Number.isFinite(form.rating) ||
+      form.rating < 0 ||
+      form.rating > 5
+    ) {
       setError("La note doit être comprise entre 0 et 5.");
       return;
     }
 
-    addRestaurant({
-      ...form,
-      name,
-    });
+    if (restaurantToEdit) {
+      updateRestaurant({
+        ...form,
+        name,
+        id: restaurantToEdit.id,
+      });
+    } else {
+      addRestaurant({
+        ...form,
+        name,
+      });
+    }
 
     setForm(initialForm);
     setError("");
+    onCancelEdit();
   }
 
+  setForm({
+    name: restaurantToEdit.name,
+    cuisine: restaurantToEdit.cuisine,
+    rating: restaurantToEdit.rating,
+    isOpen: restaurantToEdit.isOpen,
+  });
+
+
+
+
+
   return (
-    <section className="mt-10 max-md:mt-7">
-      <div className="rounded-2xl bg-sage-glass border border-line p-6 max-md:p-5 shadow-sm">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <h2 className="m-0 mb-1 text-ink font-heading text-[27px] font-normal tracking-[-0.04em] leading-none">
-            Ajouter un restaurant
-          </h2>
+    <form onSubmit={handleSubmit}>
+      <h2>
+        {restaurantToEdit
+          ? "Modifier le restaurant"
+          : "Ajouter un restaurant"}
+      </h2>
 
-          <div className="space-y-2">
-            <label
-              htmlFor="name"
-              className="block text-muted text-[10px] font-bold tracking-[.12em] uppercase"
+      {/* Conserve ici tes champs existants :
+          nom, cuisine, note et ouvert/fermé. */}
+      <section className="mt-10 max-md:mt-7">
+        <div className="rounded-2xl bg-sage-glass border border-line p-6 max-md:p-5 shadow-sm">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <h2 className="m-0 mb-1 text-ink font-heading text-[27px] font-normal tracking-[-0.04em] leading-none">
+              Ajouter un restaurant
+            </h2>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="name"
+                className="block text-muted text-[10px] font-bold tracking-[.12em] uppercase"
+              >
+                Nom du restaurant
+              </label>
+              <input
+                id="name"
+                type="text"
+                value={form.name}
+                onChange={(event) =>
+                  setForm({ ...form, name: event.target.value })
+                }
+                placeholder="Ex. : Pizza Milano"
+                required
+                className="w-full min-h-[46px] border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-4 placeholder:text-muted placeholder:opacity-100 transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="cuisine"
+                className="block text-muted text-[10px] font-bold tracking-[.12em] uppercase"
+              >
+                Cuisine
+              </label>
+              <select
+                id="cuisine"
+                value={form.cuisine}
+                onChange={(event) =>
+                  setForm({
+                    ...form,
+                    cuisine: event.target.value as Cuisine,
+                  })
+                }
+                className="w-full min-h-[46px] border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-3.5 pr-8 cursor-pointer transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
+              >
+                {cuisines.map((cuisine) => (
+                  <option key={cuisine} value={cuisine}>
+                    {cuisine}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="rating"
+                className="block text-muted text-[10px] font-bold tracking-[.12em] uppercase"
+              >
+                Note sur 5
+              </label>
+              <input
+                id="rating"
+                type="number"
+                min="0"
+                max="5"
+                step="1"
+                value={form.rating}
+                onChange={(event) =>
+                  setForm({
+                    ...form,
+                    rating: Number(event.target.value),
+                  })
+                }
+                required
+                className="w-full min-h-[46px] border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-4 transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
+              />
+            </div>
+
+            <div className="flex items-center gap-2.5 whitespace-nowrap">
+              <input
+                id="isOpen"
+                type="checkbox"
+                name="isOpen"
+                className="toggle-switch"
+                checked={form.isOpen}
+                onChange={(event) =>
+                  setForm({ ...form, isOpen: event.target.checked })
+                }
+              />
+              <label
+                htmlFor="isOpen"
+                className="text-ink text-xs font-bold cursor-pointer"
+              >
+                Restaurant ouvert
+              </label>
+            </div>
+
+            {error && (
+              <p role="alert" className="text-coral text-sm font-bold">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-lg bg-coral text-paper text-xs font-bold uppercase tracking-[.08em] transition-all duration-200 hover:opacity-90 hover:shadow-md"
             >
-              Nom du restaurant
-            </label>
-            <input
-              id="name"
-              type="text"
-              value={form.name}
-              onChange={(event) =>
-                setForm({ ...form, name: event.target.value })
-              }
-              placeholder="Ex. : Pizza Milano"
-              required
-              className="w-full min-h-[46px] border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-4 placeholder:text-muted placeholder:opacity-100 transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
-            />
-          </div>
+              Ajouter le restaurant
+            </button>
+          </form>
+        </div>
+      </section>
 
-          <div className="space-y-2">
-            <label
-              htmlFor="cuisine"
-              className="block text-muted text-[10px] font-bold tracking-[.12em] uppercase"
-            >
-              Cuisine
-            </label>
-            <select
-              id="cuisine"
-              value={form.cuisine}
-              onChange={(event) =>
-                setForm({
-                  ...form,
-                  cuisine: event.target.value as Cuisine,
-                })
-              }
-              className="w-full min-h-[46px] border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-3.5 pr-8 cursor-pointer transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
-            >
-              {cuisines.map((cuisine) => (
-                <option key={cuisine} value={cuisine}>
-                  {cuisine}
-                </option>
-              ))}
-            </select>
-          </div>
+      {error && <p role="alert">{error}</p>}
 
-          <div className="space-y-2">
-            <label
-              htmlFor="rating"
-              className="block text-muted text-[10px] font-bold tracking-[.12em] uppercase"
-            >
-              Note sur 5
-            </label>
-            <input
-              id="rating"
-              type="number"
-              min="0"
-              max="5"
-              step="0.1"
-              value={form.rating}
-              onChange={(event) =>
-                setForm({
-                  ...form,
-                  rating: Number(event.target.value),
-                })
-              }
-              required
-              className="w-full min-h-[46px] border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-4 transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
-            />
-          </div>
+      <button type="submit">
+        {restaurantToEdit ? "Enregistrer les modifications" : "Ajouter"}
+      </button>
 
-          <div className="flex items-center gap-2.5 whitespace-nowrap">
-            <input
-              id="isOpen"
-              type="checkbox"
-              name="isOpen"
-              className="toggle-switch"
-              checked={form.isOpen}
-              onChange={(event) =>
-                setForm({ ...form, isOpen: event.target.checked })
-              }
-            />
-            <label
-              htmlFor="isOpen"
-              className="text-ink text-xs font-bold cursor-pointer"
-            >
-              Restaurant ouvert
-            </label>
-          </div>
-
-          {error && (
-            <p role="alert" className="text-coral text-sm font-bold">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            className="w-full py-2.5 rounded-lg bg-coral text-paper text-xs font-bold uppercase tracking-[.08em] transition-all duration-200 hover:opacity-90 hover:shadow-md"
-          >
-            Ajouter le restaurant
-          </button>
-        </form>
-      </div>
-    </section>
+      {restaurantToEdit && (
+        <button type="button" onClick={onCancelEdit}>
+          Annuler
+        </button>
+      )}
+    </form>
   );
 }

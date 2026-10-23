@@ -4,9 +4,10 @@ import { useRestaurantContext } from "../hooks/useRestaurantContext";
 
 type RestaurantCardProps = {
   restaurant: Restaurant;
+  onEdit: (restaurant: Restaurant) => void;
 };
 
-export function RestaurantCard({ restaurant }: RestaurantCardProps) {
+export function RestaurantCard({ restaurant, onEdit }: RestaurantCardProps) {
   const { setSelectedRestaurant } = useRestaurantContext();
 
   return (
@@ -70,6 +71,9 @@ export function RestaurantCard({ restaurant }: RestaurantCardProps) {
         >
           Voir le restaurant
         </Link>
+        <button onClick={() => onEdit(restaurant)}>
+          Modifier
+        </button>
       </div>
     </div>
   );

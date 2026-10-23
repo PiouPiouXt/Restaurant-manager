@@ -55,6 +55,17 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
     });
   };
 
+  //update
+  const updateRestaurant = (updatedRestaurant: Restaurant) => {
+  setRestaurants((currentRestaurants) =>
+    currentRestaurants.map((restaurant) =>
+      restaurant.id === updatedRestaurant.id
+        ? updatedRestaurant
+        : restaurant
+    )
+  );
+};
+
 
   return (
     <RestaurantContext.Provider
@@ -67,7 +78,8 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
         loading,
         error,
         setRestaurants,
-        addRestaurant
+        addRestaurant,
+        updateRestaurant
       }}
     >
       {children}

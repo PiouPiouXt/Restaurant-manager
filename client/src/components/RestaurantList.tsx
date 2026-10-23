@@ -5,9 +5,10 @@ import { useRestaurantContext } from "../hooks/useRestaurantContext";
 type RestaurantListProps = {
   restaurants: Restaurant[];
   title: string;
+  onEdit: (restaurant: Restaurant) => void;
 };
 
-export function RestaurantList({ restaurants, title }: RestaurantListProps) {
+export function RestaurantList({ restaurants, title, onEdit }: RestaurantListProps) {
   const { selectedRestaurant } = useRestaurantContext();
 
   return (
@@ -30,7 +31,7 @@ export function RestaurantList({ restaurants, title }: RestaurantListProps) {
       {/* ── Grid ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 max-md:gap-4">
         {restaurants.map((restaurant) => (
-          <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+          <RestaurantCard key={restaurant.id} restaurant={restaurant} onEdit={onEdit} />
         ))}
       </div>
 

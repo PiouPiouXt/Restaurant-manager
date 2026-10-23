@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useRestaurantContext } from '../../hooks/useRestaurantContext'
 import { useRestaurants } from '../../hooks/useRestaurants'
 import { RestaurantList } from '../../components/RestaurantList'
@@ -7,8 +7,14 @@ import { Hero } from './Hero'
 import { Footer } from '../../components/Footer'
 import type { Cuisine } from '../../types/restaurant'
 import { RestaurantFilter } from '../../components/RestaurantFilter'
+import type { Restaurant } from '../../types/restaurant'
+
 
 export function RestaurantManager() {
+
+  //CRUD : Update
+  const [editingRestaurant, setEditingRestaurant] =
+    useState<Restaurant | null>(null);
 
   // Api Data Fetching restaurants.ts
   const {
@@ -94,11 +100,16 @@ export function RestaurantManager() {
       <RestaurantFilter
         title="Restaurant filtrés"
         restaurants={restaurants}
+
       />
-      <RestaurantForm />
+      <RestaurantForm
+        restaurantToEdit={editingRestaurant}
+        onCancelEdit={() => setEditingRestaurant(null)}
+      />
 
       <RestaurantList
         restaurants={filteredRestaurant}
+        onEdit={setEditingRestaurant}
         title="Où manger ce soir ?" />
       {selectedRestaurant &&
         <div className="text-center py-4">
