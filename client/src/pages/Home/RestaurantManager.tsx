@@ -103,6 +103,7 @@ export function RestaurantManager() {
 
       />
       <RestaurantForm
+        key={editingRestaurant?.id ?? "new"}
         restaurantToEdit={editingRestaurant}
         onCancelEdit={() => setEditingRestaurant(null)}
       />

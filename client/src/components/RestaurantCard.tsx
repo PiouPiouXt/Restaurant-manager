@@ -63,7 +63,7 @@ export function RestaurantCard({ restaurant, onEdit }: RestaurantCardProps) {
       </div>
 
       {/* ── Action ── */}
-      <div className="px-5 pb-5 pt-0">
+      <div className="px-5 pb-5 pt-0 flex flex-col gap-2.5">
         <Link
           to={`/restaurants/${restaurant.id}`}
           className="block w-full text-center py-2.5 rounded-lg bg-coral text-paper text-xs font-bold uppercase tracking-[.08em] no-underline transition-all duration-200 hover:opacity-90 hover:shadow-md"
@@ -71,8 +71,10 @@ export function RestaurantCard({ restaurant, onEdit }: RestaurantCardProps) {
         >
           Voir le restaurant
         </Link>
-        <button onClick={() => onEdit(restaurant)}>
-          Modifier
+        <button onClick={() => onEdit(restaurant)}
+          className="block w-full text-center py-2.5 rounded-lg bg-coral text-paper text-xs font-bold uppercase tracking-[.08em] no-underline transition-all duration-200 hover:opacity-90 hover:shadow-md"
+        >
+          Modifier le restaurant
         </button>
       </div>
     </div>

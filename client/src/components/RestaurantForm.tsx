@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRestaurantContext } from "../hooks/useRestaurantContext";
 import type { Restaurant } from "../types/restaurant";
 import type { Cuisine } from "../types/restaurant";
@@ -15,11 +15,12 @@ const initialForm: RestaurantFormData = {
   name: "",
   cuisine: "Italienne",
   rating: 0,
-  deliveryTime: 0,
-  priceRange: 1,
   isOpen: true,
   image: "image/Burger.avif",
-};
+  deliveryTime: 30, // valeur initiale à adapter
+  priceRange: 1, // utiliser une valeur valide de ton type
+}
+
 
 const cuisines: Exclude<Cuisine, "Tous">[] = [
   "Italienne",
@@ -32,22 +33,26 @@ export function RestaurantForm({
   restaurantToEdit,
   onCancelEdit,
 }: RestaurantFormProps) {
+
   const { addRestaurant, updateRestaurant } = useRestaurantContext();
 
-  const [form, setForm] =
-    useState<RestaurantFormData>(initialForm);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (restaurantToEdit) {
-      const { id, ...restaurantData } = restaurantToEdit;
-      setForm(restaurantData);
-    } else {
-      setForm(initialForm);
+  const [form, setForm] = useState<RestaurantFormData>(() => {
+    if (!restaurantToEdit) {
+      return initialForm;
     }
+    return {
+      name: restaurantToEdit.name,
+      cuisine: restaurantToEdit.cuisine,
+      rating: restaurantToEdit.rating,
+      isOpen: restaurantToEdit.isOpen,
+      deliveryTime: restaurantToEdit.deliveryTime,
+      priceRange: restaurantToEdit.priceRange,
+      image: restaurantToEdit.image,
+    };
+  });
 
-    setError("");
-  }, [restaurantToEdit]);
+
+  const [error, setError] = useState("");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,33 +91,19 @@ export function RestaurantForm({
     onCancelEdit();
   }
 
-  setForm({
-    name: restaurantToEdit.name,
-    cuisine: restaurantToEdit.cuisine,
-    rating: restaurantToEdit.rating,
-    isOpen: restaurantToEdit.isOpen,
-  });
-
-
-
-
-
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <h2
+        className="m-0 text-ink font-heading text-[27px] font-normal tracking-[-0.04em] leading-none"
+      >
         {restaurantToEdit
           ? "Modifier le restaurant"
           : "Ajouter un restaurant"}
       </h2>
 
-      {/* Conserve ici tes champs existants :
-          nom, cuisine, note et ouvert/fermé. */}
       <section className="mt-10 max-md:mt-7">
         <div className="rounded-2xl bg-sage-glass border border-line p-6 max-md:p-5 shadow-sm">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <h2 className="m-0 mb-1 text-ink font-heading text-[27px] font-normal tracking-[-0.04em] leading-none">
-              Ajouter un restaurant
-            </h2>
+          <div className="space-y-6">
 
             <div className="space-y-2">
               <label
@@ -214,20 +205,20 @@ export function RestaurantForm({
               type="submit"
               className="w-full py-2.5 rounded-lg bg-coral text-paper text-xs font-bold uppercase tracking-[.08em] transition-all duration-200 hover:opacity-90 hover:shadow-md"
             >
-              Ajouter le restaurant
+              {restaurantToEdit
+                ? "Enregistrer les modifications"
+                : "Ajouter le restaurant"}
             </button>
-          </form>
+          </div>
         </div>
       </section>
 
-      {error && <p role="alert">{error}</p>}
-
-      <button type="submit">
-        {restaurantToEdit ? "Enregistrer les modifications" : "Ajouter"}
-      </button>
-
       {restaurantToEdit && (
-        <button type="button" onClick={onCancelEdit}>
+        <button
+          type="button"
+          onClick={onCancelEdit}
+          className="text-muted text-xs font-bold underline underline-offset-4 hover:text-ink transition-colors duration-200"
+        >
           Annuler
         </button>
       )}
