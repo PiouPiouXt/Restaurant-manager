@@ -163,7 +163,7 @@ export function RestaurantForm({
                 type="number"
                 min="0"
                 max="5"
-                step="1"
+                step="0.1"
                 value={form.rating}
                 onChange={(event) =>
                   setForm({

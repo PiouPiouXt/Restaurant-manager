@@ -26,6 +26,7 @@ export function RestaurantManager() {
   const {
     selectedRestaurant,
     filterState,
+    deleteRestaurant,
   } = useRestaurantContext();
 
   const {
@@ -36,6 +37,31 @@ export function RestaurantManager() {
 
   //*useRef
   const previousCuisine = useRef<Cuisine>("Tous");
+  const formRef = useRef<HTMLDivElement>(null);
+
+  // DeleteRestaurant
+  function handleDelete(id: number) {
+    const confirmed = window.confirm(
+      "Voulez-vous vraiment supprimer ce restaurant ?"
+    );
+
+    if (!confirmed) return;
+
+    deleteRestaurant(id);
+
+    // Si le restaurant supprimé était en cours de modification,
+    // on quitte également le mode édition.
+    if (editingRestaurant?.id === id) {
+      setEditingRestaurant(null);
+    }
+  }
+
+  // Scroll to the edit form when a restaurant is selected for editing
+  useEffect(() => {
+    if (editingRestaurant && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [editingRestaurant]);
   useEffect(() => {
     console.log(`Ancienne cuisine: ${previousCuisine.current}`);
     console.log(`Nouvelle cuisine: ${selectedCuisine}`);
@@ -102,16 +128,20 @@ export function RestaurantManager() {
         restaurants={restaurants}
 
       />
-      <RestaurantForm
-        key={editingRestaurant?.id ?? "new"}
-        restaurantToEdit={editingRestaurant}
-        onCancelEdit={() => setEditingRestaurant(null)}
-      />
+      <div ref={formRef}>
+        <RestaurantForm
+          key={editingRestaurant?.id ?? "new"}
+          restaurantToEdit={editingRestaurant}
+          onCancelEdit={() => setEditingRestaurant(null)}
+        />
+      </div>
 
       <RestaurantList
         restaurants={filteredRestaurant}
         onEdit={setEditingRestaurant}
-        title="Où manger ce soir ?" />
+        title="Où manger ce soir ?"
+        onDelete={handleDelete}
+      />
       {selectedRestaurant &&
         <div className="text-center py-4">
           <h2 className="text-ink font-heading text-2xl font-normal">

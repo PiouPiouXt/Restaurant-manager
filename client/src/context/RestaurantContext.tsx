@@ -29,6 +29,8 @@ type RestaurantContextType = {
   addRestaurant: (restaurant: Omit<Restaurant, "id">) => void;
   //update
   updateRestaurant: (updatedRestaurant: Restaurant) => void;
+  //delete
+  deleteRestaurant: (id: number) => void;
 };
 
 // 2- Création du Context

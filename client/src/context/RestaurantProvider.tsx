@@ -57,14 +57,22 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
 
   //update
   const updateRestaurant = (updatedRestaurant: Restaurant) => {
-  setRestaurants((currentRestaurants) =>
-    currentRestaurants.map((restaurant) =>
-      restaurant.id === updatedRestaurant.id
-        ? updatedRestaurant
-        : restaurant
-    )
-  );
-};
+    setRestaurants((currentRestaurants) =>
+      currentRestaurants.map((restaurant) =>
+        restaurant.id === updatedRestaurant.id
+          ? updatedRestaurant
+          : restaurant
+      )
+    );
+  };
+
+  const deleteRestaurant = (id: number) => {
+    setRestaurants((currentRestaurants) =>
+      currentRestaurants.filter(
+        (restaurant) => restaurant.id !== id
+      )
+    );
+  };
 
 
   return (
@@ -79,7 +87,8 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
         error,
         setRestaurants,
         addRestaurant,
-        updateRestaurant
+        updateRestaurant,
+        deleteRestaurant
       }}
     >
       {children}

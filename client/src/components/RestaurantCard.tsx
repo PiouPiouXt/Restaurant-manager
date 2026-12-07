@@ -5,9 +5,10 @@ import { useRestaurantContext } from "../hooks/useRestaurantContext";
 type RestaurantCardProps = {
   restaurant: Restaurant;
   onEdit: (restaurant: Restaurant) => void;
+  onDelete: (id: number) => void;
 };
 
-export function RestaurantCard({ restaurant, onEdit }: RestaurantCardProps) {
+export function RestaurantCard({ restaurant, onEdit, onDelete }: RestaurantCardProps) {
   const { setSelectedRestaurant } = useRestaurantContext();
 
   return (
@@ -23,7 +24,7 @@ export function RestaurantCard({ restaurant, onEdit }: RestaurantCardProps) {
           alt={restaurant.name}
         />
         <span
-          className={`absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 py-1.5 px-2.5 text-paper font-bold text-[10px] tracking-[.05em] uppercase rounded-md ${restaurant.isOpen ? "bg-ink-glass" : "bg-ink-glass-light"
+          className={`absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 py-1.5 px-2.5 text-paper font-bold text-[10px] tracking-wider uppercase rounded-md ${restaurant.isOpen ? "bg-ink-glass" : "bg-ink-glass-light"
             }`}
         >
           <span
@@ -73,8 +74,13 @@ export function RestaurantCard({ restaurant, onEdit }: RestaurantCardProps) {
         </Link>
         <button onClick={() => onEdit(restaurant)}
           className="block w-full text-center py-2.5 rounded-lg bg-coral text-paper text-xs font-bold uppercase tracking-[.08em] no-underline transition-all duration-200 hover:opacity-90 hover:shadow-md"
+        //make it scroll to restaurant Form when clicked
         >
           Modifier le restaurant
+        </button>
+        <button onClick={() => onDelete(restaurant.id)}
+          className="block w-full text-center py-2.5 rounded-lg bg-coral text-paper text-xs font-bold uppercase tracking-[.08em] no-underline transition-all duration-200 hover:opacity-90 hover:shadow-md">
+          Supprimer
         </button>
       </div>
     </div>
