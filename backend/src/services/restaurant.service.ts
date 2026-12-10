@@ -1,5 +1,6 @@
 import { prisma } from "../config/prisma.js";
 import type { CreateRestaurantInput } from "../schemas/restaurant.schema";
+import type { UpdateRestaurantInput } from "../schemas/restaurant.schema";
 
 export async function getAllRestaurants() {
   return prisma.restaurant.findMany({
@@ -15,3 +16,15 @@ export async function createRestaurant(data: CreateRestaurantInput) {
   });
 }
 
+
+export async function updateRestaurant(
+  id: number,
+  data: UpdateRestaurantInput
+) {
+  return await prisma.restaurant.update({
+    where: {
+      id,
+    },
+    data,
+  });
+}
