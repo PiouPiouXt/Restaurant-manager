@@ -28,3 +28,13 @@ export async function updateRestaurant(
     data,
   });
 }
+
+
+export async function deleteRestaurant(id: number) {
+  return await prisma.restaurant.delete({
+    where: {
+      id,
+    },
+  });
+}
+

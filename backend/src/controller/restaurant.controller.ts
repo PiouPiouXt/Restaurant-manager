@@ -15,6 +15,10 @@ import {
   updateRestaurantSchema,
 } from "../schemas/restaurant.schema";
 
+import {
+  deleteRestaurant as deleteRestaurantService,
+} from "../services/restaurant.service";
+
 export async function getRestaurants(
   req: Request,
   res: Response
@@ -71,7 +75,6 @@ export async function postRestaurant(
     });
   }
 }
-
 
 export async function putRestaurant(
   req: Request,
@@ -131,6 +134,55 @@ export async function putRestaurant(
     return res.status(500).json({
       success: false,
       message: "Unable to update restaurant.",
+    });
+  }
+}
+
+
+export async function removeRestaurant(
+  req: Request,
+  res: Response
+) {
+  try {
+    // 1. Validate ID
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid restaurant ID.",
+      });
+    }
+
+    // 2. Delete restaurant
+    const restaurant = await deleteRestaurantService(id);
+
+    // 3. Return confirmation
+    return res.status(200).json({
+      success: true,
+      message: "Restaurant deleted successfully.",
+      data: restaurant,
+    });
+
+  } catch (error) {
+    // Restaurant not found
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2025"
+    ) {
+      return res.status(404).json({
+        success: false,
+        message: "Restaurant not found.",
+      });
+    }
+
+    console.error("Error deleting restaurant:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete restaurant.",
     });
   }
 }
