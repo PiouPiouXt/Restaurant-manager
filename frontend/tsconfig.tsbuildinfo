@@ -1,0 +1,1 @@
+{"root":["./src/data/restaurant.ts","./src/hooks/useRestaurants.ts","./src/reducers/restaurantFilterReducer.ts","./src/services/api.ts","./src/services/restaurantApi.ts","./src/types/restaurant.ts"],"version":"6.0.3"}

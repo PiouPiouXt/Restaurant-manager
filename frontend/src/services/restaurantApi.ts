@@ -1,9 +1,47 @@
-import type { Restaurant } from "../types/restaurant";
+import type { Restaurant, Cuisine } from "../types/restaurant";
+import { API_URL } from "./api";
 
-const API_URL = "/restaurants.json";
+type ApiRestaurant = Omit<Restaurant, "priceRange" | "cuisine"> & {
+  priceRange: string;
+  cuisine: string;
+};
 
+type ApiResponse<T> = {
+  success: boolean;
+  message?: string;
+  data: T;
+};
+
+const priceRanges: Record<string, 1 | 2 | 3> = {
+  "$": 1,
+  "$$": 2,
+  "$$$": 3,
+};
+
+const priceRangesToApi: Record<1 | 2 | 3, string> = {
+  1: "$",
+  2: "$$",
+  3: "$$$",
+};
+
+// Backend -> Frontend
+function mapRestaurant(data: ApiRestaurant): Restaurant {
+  const priceRange = priceRanges[data.priceRange];
+
+  if (!priceRange) {
+    throw new Error(`Gamme de prix inconnue : ${data.priceRange}`);
+  }
+
+  return {
+    ...data,
+    cuisine: data.cuisine as Cuisine,
+    priceRange,
+  };
+}
+
+// GET
 export async function getRestaurants(): Promise<Restaurant[]> {
-  const response = await fetch(API_URL);
+  const response = await fetch(`${API_URL}/restaurants`);
 
   if (!response.ok) {
     throw new Error(
@@ -11,5 +49,40 @@ export async function getRestaurants(): Promise<Restaurant[]> {
     );
   }
 
-  return response.json();
+  const result: ApiResponse<ApiRestaurant[]> = await response.json();
+
+  if (!result.success) {
+    throw new Error("Impossible de récupérer les restaurants.");
+  }
+
+  return result.data.map(mapRestaurant);
+}
+
+// POST
+export async function createRestaurant(
+  restaurant: Omit<Restaurant, "id">
+): Promise<Restaurant> {
+  // Frontend -> Backend
+  const payload = {
+    ...restaurant,
+    priceRange: priceRangesToApi[restaurant.priceRange],
+  };
+
+  const response = await fetch(`${API_URL}/restaurants`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const result: ApiResponse<ApiRestaurant> = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.message ?? `Erreur lors de la création : ${response.status}`
+    );
+  }
+
+  return mapRestaurant(result.data);
 }

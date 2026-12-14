@@ -53,8 +53,10 @@ export function RestaurantForm({
 
 
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const name = form.name.trim();
@@ -73,23 +75,39 @@ export function RestaurantForm({
       return;
     }
 
-    if (restaurantToEdit) {
-      updateRestaurant({
-        ...form,
-        name,
-        id: restaurantToEdit.id,
-      });
-    } else {
-      addRestaurant({
-        ...form,
-        name,
-      });
-    }
-
-    setForm(initialForm);
     setError("");
-    onCancelEdit();
+    setIsSubmitting(true);
+
+    try {
+      if (restaurantToEdit) {
+        // Update: still using the current local implementation.
+        updateRestaurant({
+          ...form,
+          name,
+          id: restaurantToEdit.id,
+        });
+      } else {
+        // Create: now connected to PostgreSQL.
+        await addRestaurant({
+          ...form,
+          name,
+        });
+      }
+
+      setForm(initialForm);
+      onCancelEdit();
+
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Impossible d'enregistrer le restaurant."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
+
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -203,11 +221,14 @@ export function RestaurantForm({
 
             <button
               type="submit"
-              className="w-full py-2.5 rounded-lg bg-coral text-paper text-xs font-bold uppercase tracking-[.08em] transition-all duration-200 hover:opacity-90 hover:shadow-md"
+              disabled={isSubmitting}
+              className="w-full py-2.5 rounded-lg bg-coral text-paper text-xs font-bold uppercase tracking-[.08em] transition-all duration-200 hover:opacity-90 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {restaurantToEdit
-                ? "Enregistrer les modifications"
-                : "Ajouter le restaurant"}
+              {isSubmitting
+                ? "Enregistrement..."
+                : restaurantToEdit
+                  ? "Enregistrer les modifications"
+                  : "Ajouter le restaurant"}
             </button>
           </div>
         </div>

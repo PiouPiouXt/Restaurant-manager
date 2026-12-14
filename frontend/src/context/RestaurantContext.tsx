@@ -25,8 +25,10 @@ type RestaurantContextType = {
     React.SetStateAction<Restaurant[]>
   >;
 
-  //Create
-  addRestaurant: (restaurant: Omit<Restaurant, "id">) => void;
+  // Create
+  addRestaurant: (
+    restaurant: Omit<Restaurant, "id">
+  ) => Promise<void>;
   //update
   updateRestaurant: (updatedRestaurant: Restaurant) => void;
   //delete

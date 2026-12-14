@@ -4,6 +4,9 @@ import { RestaurantContext } from "./RestaurantContext";
 import type { Restaurant } from "../types/restaurant";
 import { filterReducer, initialFilterState } from "../reducers/restaurantFilterReducer";
 import { getRestaurants } from "../services/restaurantApi";
+import {
+  createRestaurant as createRestaurantApi,
+} from "../services/restaurantApi";
 
 export function RestaurantProvider({ children }: { children: React.ReactNode }) {
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
@@ -37,23 +40,20 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   //Create
-  const addRestaurant = (newRestaurant: Omit<Restaurant, "id">) => {
-    setRestaurants((currentRestaurants) => {
-      const nextId =
-        currentRestaurants.reduce(
-          (maxId, restaurant) => Math.max(maxId, restaurant.id),
-          0
-        ) + 1;
 
-      return [
-        ...currentRestaurants,
-        {
-          ...newRestaurant,
-          id: nextId,
-        },
-      ];
-    });
+  const addRestaurant = async (
+    newRestaurant: Omit<Restaurant, "id">
+  ): Promise<void> => {
+    // 1. Create restaurant through the API
+    const createdRestaurant = await createRestaurantApi(newRestaurant);
+
+    // 2. Update React state with the database response
+    setRestaurants((currentRestaurants) => [
+      ...currentRestaurants,
+      createdRestaurant,
+    ]);
   };
+
 
   //update
   const updateRestaurant = (updatedRestaurant: Restaurant) => {
