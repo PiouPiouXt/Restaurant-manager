@@ -86,3 +86,39 @@ export async function createRestaurant(
 
   return mapRestaurant(result.data);
 }
+
+// PUT
+export async function updateRestaurant(
+  restaurant: Restaurant
+): Promise<Restaurant> {
+  const payload = {
+    name: restaurant.name,
+    cuisine: restaurant.cuisine,
+    rating: restaurant.rating,
+    isOpen: restaurant.isOpen,
+    deliveryTime: restaurant.deliveryTime,
+    priceRange: priceRangesToApi[restaurant.priceRange],
+    image: restaurant.image,
+  };
+
+  const response = await fetch(
+    `${API_URL}/restaurants/${restaurant.id}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    }
+  );
+
+  const result: ApiResponse<ApiRestaurant> = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.message ?? `Erreur lors de la modification : ${response.status}`
+    );
+  }
+
+  return mapRestaurant(result.data);
+}

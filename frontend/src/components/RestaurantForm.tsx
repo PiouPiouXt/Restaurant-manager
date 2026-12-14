@@ -80,18 +80,13 @@ export function RestaurantForm({
 
     try {
       if (restaurantToEdit) {
-        // Update: still using the current local implementation.
-        updateRestaurant({
+        await updateRestaurant({
           ...form,
           name,
           id: restaurantToEdit.id,
         });
       } else {
-        // Create: now connected to PostgreSQL.
-        await addRestaurant({
-          ...form,
-          name,
-        });
+        await addRestaurant({ ...form, name });
       }
 
       setForm(initialForm);
@@ -139,7 +134,7 @@ export function RestaurantForm({
                 }
                 placeholder="Ex. : Pizza Milano"
                 required
-                className="w-full min-h-[46px] border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-4 placeholder:text-muted placeholder:opacity-100 transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
+                className="w-full min-h-11.5 border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-4 placeholder:text-muted placeholder:opacity-100 transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
               />
             </div>
 
@@ -159,7 +154,7 @@ export function RestaurantForm({
                     cuisine: event.target.value as Cuisine,
                   })
                 }
-                className="w-full min-h-[46px] border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-3.5 pr-8 cursor-pointer transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
+                className="w-full min-h-11.5 border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-3.5 pr-8 cursor-pointer transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
               >
                 {cuisines.map((cuisine) => (
                   <option key={cuisine} value={cuisine}>
@@ -190,7 +185,7 @@ export function RestaurantForm({
                   })
                 }
                 required
-                className="w-full min-h-[46px] border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-4 transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
+                className="w-full min-h-11.5 border border-line rounded-lg text-ink bg-paper font-[inherit] text-[13px] outline-none px-4 transition-all duration-200 focus:border-coral focus:shadow-[0_0_0_3px_var(--color-coral-ring)] focus:bg-warm-white"
               />
             </div>
 

@@ -3,10 +3,12 @@ import React, { useState, useReducer, useEffect } from "react";
 import { RestaurantContext } from "./RestaurantContext";
 import type { Restaurant } from "../types/restaurant";
 import { filterReducer, initialFilterState } from "../reducers/restaurantFilterReducer";
-import { getRestaurants } from "../services/restaurantApi";
 import {
+  getRestaurants,
   createRestaurant as createRestaurantApi,
+  updateRestaurant as updateRestaurantApi,
 } from "../services/restaurantApi";
+
 
 export function RestaurantProvider({ children }: { children: React.ReactNode }) {
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
@@ -54,13 +56,16 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
     ]);
   };
 
+  //update function
+  const updateRestaurant = async (
+    updatedRestaurant: Restaurant
+  ): Promise<void> => {
+    const restaurantFromApi = await updateRestaurantApi(updatedRestaurant);
 
-  //update
-  const updateRestaurant = (updatedRestaurant: Restaurant) => {
     setRestaurants((currentRestaurants) =>
       currentRestaurants.map((restaurant) =>
-        restaurant.id === updatedRestaurant.id
-          ? updatedRestaurant
+        restaurant.id === restaurantFromApi.id
+          ? restaurantFromApi
           : restaurant
       )
     );

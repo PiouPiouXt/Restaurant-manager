@@ -30,7 +30,7 @@ type RestaurantContextType = {
     restaurant: Omit<Restaurant, "id">
   ) => Promise<void>;
   //update
-  updateRestaurant: (updatedRestaurant: Restaurant) => void;
+  updateRestaurant: (updatedRestaurant: Restaurant) => Promise<void>;
   //delete
   deleteRestaurant: (id: number) => void;
 };
