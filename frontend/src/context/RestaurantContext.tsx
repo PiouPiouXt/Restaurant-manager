@@ -32,7 +32,7 @@ type RestaurantContextType = {
   //update
   updateRestaurant: (updatedRestaurant: Restaurant) => Promise<void>;
   //delete
-  deleteRestaurant: (id: number) => void;
+  deleteRestaurant: (id: number) => Promise<void>;
 };
 
 // 2- Création du Context

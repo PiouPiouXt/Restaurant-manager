@@ -7,6 +7,7 @@ import {
   getRestaurants,
   createRestaurant as createRestaurantApi,
   updateRestaurant as updateRestaurantApi,
+  deleteRestaurant as deleteRestaurantApi,
 } from "../services/restaurantApi";
 
 
@@ -71,11 +72,15 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
     );
   };
 
-  const deleteRestaurant = (id: number) => {
+  const deleteRestaurant = async (id: number): Promise<void> => {
+    await deleteRestaurantApi(id);
+
     setRestaurants((currentRestaurants) =>
-      currentRestaurants.filter(
-        (restaurant) => restaurant.id !== id
-      )
+      currentRestaurants.filter((restaurant) => restaurant.id !== id)
+    );
+
+    setSelectedRestaurant((currentSelected) =>
+      currentSelected?.id === id ? null : currentSelected
     );
   };
 

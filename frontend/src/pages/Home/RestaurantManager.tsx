@@ -40,19 +40,26 @@ export function RestaurantManager() {
   const formRef = useRef<HTMLDivElement>(null);
 
   // DeleteRestaurant
-  function handleDelete(id: number) {
+  async function handleDelete(id: number) {
     const confirmed = window.confirm(
       "Voulez-vous vraiment supprimer ce restaurant ?"
     );
 
     if (!confirmed) return;
 
-    deleteRestaurant(id);
+    try {
+      await deleteRestaurant(id);
 
-    // Si le restaurant supprimé était en cours de modification,
-    // on quitte également le mode édition.
-    if (editingRestaurant?.id === id) {
-      setEditingRestaurant(null);
+      // Quitter le mode édition uniquement après une suppression réussie.
+      if (editingRestaurant?.id === id) {
+        setEditingRestaurant(null);
+      }
+    } catch (error) {
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Impossible de supprimer ce restaurant."
+      );
     }
   }
 

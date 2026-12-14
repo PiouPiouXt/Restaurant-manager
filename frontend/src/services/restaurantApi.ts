@@ -122,3 +122,18 @@ export async function updateRestaurant(
 
   return mapRestaurant(result.data);
 }
+
+// DELETE
+export async function deleteRestaurant(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/restaurants/${id}`, {
+    method: "DELETE",
+  });
+
+  const result: ApiResponse<null> = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.message ?? `Erreur lors de la suppression : ${response.status}`
+    );
+  }
+}
